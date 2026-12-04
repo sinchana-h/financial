@@ -1,0 +1,79 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: dark;
+  --background: #0b1220;
+  --panel: #171f31;
+  --border: #29344b;
+  --text: #eef2ff;
+  --muted: #9aa6bb;
+  --green: #38d6b3;
+  --blue: #7098ff;
+  --red: #ff6379;
+}
+body {
+  margin: 0; background: var(--background); color: var(--text);
+  font: 16px/1.5 Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.app-header {
+  height: 76px; padding: 0 22px; display: flex; align-items: center; gap: 20px;
+  position: sticky; top: 0; z-index: 10; background: #141414;
+}
+.app-header h1 { margin: 0; font-size: 21px; font-weight: 650; }
+.close-mark { font-size: 30px; font-weight: 300; }
+.header-actions { margin-left: auto; font-size: 24px; }
+.dashboard { max-width: 980px; margin: auto; padding: 24px 22px 60px; }
+.intro-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 22px; }
+h2 { margin: 0 0 4px; font-size: 25px; }
+h3 { margin: 0 0 6px; font-size: 20px; }
+p { margin: 0; }
+.muted, .tick-indicator, .chart-footnote { color: var(--muted); }
+.tick-indicator { white-space: nowrap; text-align: left; }
+.status-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--green); margin-right: 8px; }
+.panel, .metric-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 24px;
+  padding: 24px; margin-bottom: 20px; box-shadow: 0 8px 24px #00000012;
+}
+.margin-heading { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+.big-number { font-size: clamp(42px, 7vw, 68px); font-weight: 750; line-height: 1.1; letter-spacing: -2px; }
+.coverage-badge { background: #073e37; color: var(--green); font-weight: 700; padding: 8px 18px; border-radius: 25px; }
+.progress-track { height: 14px; border-radius: 30px; background: #28334b; margin: 30px 0 10px; position: relative; }
+.progress-fill { height: 100%; width: 87%; border-radius: 30px; background: var(--green); transition: width .25s; }
+.progress-marker { position: absolute; left: 67%; top: -9px; height: 32px; width: 4px; background: #e9efff; }
+.progress-caption { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted); }
+.panel-note { margin-top: 20px; }
+.button-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.btn { min-height: 82px; border: 0; border-radius: 20px; padding: 18px 14px; color: white; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
+.btn:active { transform: scale(.99); }
+.btn-danger { background: var(--red); }
+.btn-blue { background: var(--blue); }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.full-width { grid-column: 1 / -1; min-height: 70px; }
+.status-message { margin-top: 16px; }
+.metrics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 22px 0; }
+.metric-card { margin: 0; padding: 20px 22px; display: flex; flex-direction: column; gap: 4px; }
+.metric-card strong { font-size: clamp(25px, 4vw, 38px); font-weight: 750; }
+.positive { color: var(--green); }
+.line-chart { width: 100%; height: 230px; display: block; margin-top: 12px; }
+.chart-footnote { font-size: 14px; }
+.histogram { height: 250px; display: flex; align-items: flex-end; gap: 5px; padding: 18px 8px 0; border-bottom: 2px solid var(--border); position: relative; }
+.histogram-bar { background: #4d70b8; flex: 1; min-width: 3px; border-radius: 2px 2px 0 0; }
+.histogram-bar.tail { background: #e45c78; }
+.var-line { position: absolute; left: 27%; top: 16px; bottom: 0; border-left: 3px solid #e7edff; z-index: 1; }
+.var-label { position: absolute; left: 28%; top: 0; color: var(--muted); font-size: 14px; }
+.loss-axis { text-align: right; margin-top: 6px; }
+.data-row { display: flex; justify-content: space-between; gap: 20px; padding: 9px 0; border-bottom: 1px solid #2a3449; font-size: 18px; }
+.data-row:last-of-type { border-bottom: 0; }
+.data-row strong { white-space: nowrap; }
+@media (min-width: 760px) {
+  .dashboard { padding-top: 34px; }
+  .metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .line-chart { height: 270px; }
+}
+@media (max-width: 430px) {
+  .dashboard { padding: 20px 16px 45px; }
+  .panel { padding: 20px; border-radius: 22px; }
+  .button-grid { gap: 10px; }
+  .btn { font-size: 16px; padding: 14px 10px; }
+  .data-row { font-size: 16px; }
+  .intro-row { align-items: flex-start; }
+}
