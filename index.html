@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Risk Pulse</title>
+<style>
+:root{--bg:#eef1f7;--pn:#fff;--tx:#131a2a;--mu:#5b6882;--ln:#dbe1ec;--ok:#0b8f6f;--wn:#a96a0b;--bad:#d02a40;--ac:#2d66f5;--okbg:#dcf5ec;--badbg:#fde3e6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c121e;--pn:#151d2d;--tx:#e8edf7;--mu:#8f9cb4;--ln:#25304a;--ok:#3ddbb1;--wn:#ffb547;--bad:#ff6577;--ac:#6c95ff;--okbg:#10382f;--badbg:#431a22;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c121e;--pn:#151d2d;--tx:#e8edf7;--mu:#8f9cb4;--ln:#25304a;--ok:#3ddbb1;--wn:#ffb547;--bad:#ff6577;--ac:#6c95ff;--okbg:#10382f;--badbg:#431a22;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:780px;margin:0 auto;padding:14px 14px 40px;display:grid;gap:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:18px;margin:0;font-weight:650;letter-spacing:-.01em}
+.sub{color:var(--mu);font-size:12.5px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mu)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:p 1.6s infinite}
+.paused .dot{background:var(--mu);animation:none}
+@keyframes p{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px}
+.hero{padding:18px 16px}
+.hero.bad{border-color:var(--bad)}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.big{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.lbl{color:var(--mu);font-size:12.5px}
+.pill{padding:4px 11px;border-radius:99px;font-weight:650;font-size:13px;background:var(--okbg);color:var(--ok)}
+.bad .pill{background:var(--badbg);color:var(--bad)}
+.bar{position:relative;height:14px;border-radius:8px;background:var(--ln);margin:16px 0 6px;overflow:visible}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:var(--ok);transition:width .4s}
+.bad .bar i{background:var(--bad)}
+.bar b{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--tx);left:66.6%}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mu)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+.m{padding:11px 12px}.m .v{font-size:19px;font-weight:650;margin-top:2px}
+.neg{color:var(--bad)}.pos{color:var(--ok)}
+h2{font-size:14px;margin:0 0 2px;font-weight:650}
+canvas{width:100%;height:150px;display:block;margin-top:8px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;padding:11px 14px;border-radius:11px;border:1px solid var(--ln);background:var(--pn);color:var(--tx);cursor:pointer;flex:1 1 140px;min-height:44px}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--bad);border-color:var(--bad);color:#fff}
+button.sec{background:var(--ac);border-color:var(--ac);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:6px 0;border-bottom:1px solid var(--ln)}td:last-child{text-align:right;font-weight:600}
+tr:last-child td{border:0}
+.two{display:grid;gap:12px}@media(min-width:600px){.two{grid-template-columns:1fr 1fr}}
+.note{font-size:12.5px;color:var(--mu)}
+</style></head><body>
+<main id="app">
+<header><div><h1>Options risk console</h1><div class="sub">420 options · 6 underlyings · simulated in your browser</div></div>
+<span class="live" id="live"><span class="dot"></span><span id="tps">live</span></span></header>
+
+<section class="card hero" id="hero">
+<div class="row"><div><div class="lbl">Required margin</div><div class="big" id="req">–</div></div><span class="pill" id="pill">Covered</span></div>
+<div class="bar"><i id="fill"></i><b></b></div>
+<div class="scale"><span id="coll">Collateral –</span><span id="cov">–</span></div>
+<div class="note" id="why" style="margin-top:8px"></div>
+</section>
+
+<section class="card"><div class="btns">
+<button class="pri" id="crash">Inject flash crash</button>
+<button class="sec" id="mc">Run stress test</button>
+<button id="pause">Pause feed</button></div>
+<div class="note" id="status" style="margin-top:10px">Collateral is posted at 1.25× the opening requirement. Try a flash crash.</div></section>
+
+<section class="grid" id="kpis"></section>
+
+<section class="card"><h2>Portfolio P&amp;L since open</h2><div class="note">Greeks update on every tick; the book is net short, so losses show when markets move against it.</div><canvas id="ch"></canvas></section>
+
+<section class="two">
+<div class="card"><h2>Loss distribution</h2><div class="note" id="hnote">10-day horizon, fat-tailed shocks</div><canvas id="hist"></canvas></div>
+<div class="card"><h2>Tail risk</h2><table id="tail"></table></div></section>
+<section class="card"><h2>Named scenarios</h2><table id="named"></table>
+<div class="note" style="margin-top:8px">Required margin = the larger of Monte Carlo CVaR 99% and the worst named scenario. This page re-implements the engine's logic in JavaScript for demonstration; it is not connected to the Python package.</div></section>
+</main>
+<script>
+// ===== ENGINE =====
+const cdf=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
+function bs(S,K,T,v,r,q,c){if(T<=0){return[c?Math.max(S-K,0):Math.max(K-S,0),0,0,0,0]}
+v=Math.max(v,.01);const sq=Math.sqrt(T),s=v*sq,d1=(Math.log(S/K)+(r-q+.5*v*v)*T)/s,d2=d1-s,eq=Math.exp(-q*T),er=Math.exp(-r*T),pd=Math.exp(-d1*d1/2)*.3989423,
+g=eq*pd/(S*s),vg=S*eq*pd*sq,dc=-S*eq*pd*v/(2*sq);
+return c?[S*eq*cdf(d1)-K*er*cdf(d2),eq*cdf(d1),g,vg,dc-r*K*er*cdf(d2)+q*S*eq*cdf(d1)]:[K*er*cdf(-d2)-S*eq*cdf(-d1),-eq*cdf(-d1),g,vg,dc+r*K*er*cdf(-d2)-q*S*eq*cdf(-d1)]}
+let seed=42;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return(seed+.5)/4294967296};
+const randn=()=>Math.sqrt(-2*Math.log(rnd()))*Math.cos(6.2831853*rnd());
+const R=.05,DT=1e-7,GAP=5/525600,TOL=.003;
+const UN=[["SPX","equity",5000,.17,.013],["NDX","equity",18000,.22,.008],["TSLA","equity",250,.6,0],["WTI","commodity",78,.35,.02],["GOLD","commodity",2300,.16,.01],["EURUSD","fx",1.08,.075,.035]];
+const U=UN.length,S0=UN.map(u=>u[2]),S=S0.slice(),dv=new Array(U).fill(0),BETA={equity:1,commodity:.7,fx:.25};
+const TV=UN.map(u=>6e-4*u[3]/.2);
+const POS=[];const TEN=[7,14,30,60,91,182].map(d=>d/365);
+for(let i=0;i<420;i++){const u=Math.floor(rnd()*U),k=randn()*.12,K=S0[u]*Math.exp(k),notional=4e6*Math.exp(randn()*.8-.32);
+POS.push({u,K,e:TEN[Math.floor(rnd()*6)],c:rnd()<.5,q:(rnd()<.75?-1:1)*notional/S0[u],v:Math.min(Math.max(UN[u][3]*(1-.6*k),.3*UN[u][3]),2.5*UN[u][3])})}
+let now=0,ticks=0,nTay=0,nEx=0;
+const A=UN.map(()=>[0,0,0,0,0]),aS=S.slice(),aT=new Array(U).fill(0),dirty=new Array(U).fill(true);
+function exact(u){const a=A[u];a.fill(0);for(const p of POS){if(p.u!==u)continue;const g=bs(S[u],p.K,p.e-now,p.v+dv[u],R,UN[u][4],p.c);a[0]+=p.q*g[0];a[1]+=p.q*g[1];a[2]+=p.q*g[2];a[3]+=p.q*g[4];a[4]+=p.q*g[3]}
+aS[u]=S[u];aT[u]=now;dirty[u]=false}
+const need=u=>dirty[u]||Math.abs(S[u]/aS[u]-1)>TOL||now-aT[u]>GAP;
+function row(u){if(need(u))exact(u);const a=A[u],dS=S[u]-aS[u],dt=now-aT[u];
+return[a[0]+a[1]*dS+.5*a[2]*dS*dS+a[3]*dt,(a[1]+a[2]*dS)*S[u],a[2]*S[u]*S[u]*.01,a[4]*.01,a[3]/365]}
+function snap(){const t=[0,0,0,0,0];for(let u=0;u<U;u++){const r=row(u);for(let i=0;i<5;i++)t[i]+=r[i]}return t}
+function spot(u,s){now+=DT;ticks++;S[u]=s;if(need(u)){exact(u);nEx++}else nTay++}
+function volTick(u,x){now+=DT;ticks++;dv[u]=Math.max(dv[u]+x,-.4*UN[u][3]);dirty[u]=true;exact(u);nEx++}
+function crashTicks(sh,vs){const st=S.slice();for(let s=1;s<=10;s++)for(let u=0;u<U;u++)spot(u,st[u]*Math.pow(1+sh[UN[u][1]],s/10));for(let u=0;u<U;u++)volTick(u,vs[UN[u][1]])}
+function feed(n){for(let i=0;i<n;i++){const u=Math.floor(rnd()*U);if(rnd()<.03)volTick(u,randn()*.003);else spot(u,S[u]*Math.exp(TV[u]*randn()))}}
+// ---- Monte Carlo (delta-gamma screen, exact reprice of worst 5%)
+function makeCtx(){const c={S:S.slice(),pos:POS.map(p=>({u:p.u,K:p.K,T:p.e-now,c:p.c,q:p.q,v:p.v+dv[p.u]})),A:UN.map(()=>[0,0,0,0,0]),p0:[]};
+c.pos.forEach((p,i)=>{const g=bs(c.S[p.u],p.K,p.T,p.v,R,UN[p.u][4],p.c),a=c.A[p.u];c.p0[i]=g[0];a[1]+=p.q*g[1];a[2]+=p.q*g[2];a[3]+=p.q*g[4];a[4]+=p.q*g[3]});return c}
+function reprice(c,M,D,h){let t=0;c.pos.forEach((p,i)=>{t+=p.q*(bs(c.S[p.u]*M[p.u],p.K,p.T-h,p.v+D[p.u],R,UN[p.u][4],p.c)[0]-c.p0[i])});return t}
+const H=10/252,SC=[{n:"Flash crash",s:{equity:-.12,commodity:-.1,fx:-.04},v:{equity:.15,commodity:.12,fx:.05}},{n:"Black Monday −22%",s:{equity:-.22,commodity:-.1,fx:-.05},v:{equity:.25,commodity:.1,fx:.04}},{n:"Melt-up squeeze",s:{equity:.15,commodity:.12,fx:.05},v:{equity:.08,commodity:.06,fx:.02}},{n:"Volatility crush",s:{equity:0,commodity:0,fx:0},v:{equity:-.08,commodity:-.06,fx:-.03}}];
+function runMC(c,n,prog,done){const M=new Float64Array(n*U),D=new Float64Array(n*U),P=new Float64Array(n);let i=0;
+(function step(){const end=Math.min(n,i+1000);for(;i<end;i++){const f=randn();let ch=0;for(let k=0;k<4;k++){const z=randn();ch+=z*z}const ts=Math.sqrt(.5/(ch/4)*1),jp=rnd()<.005,js=jp?-(.03-.04*Math.log(rnd())):0;let pn=0;
+for(let u=0;u<U;u++){const sg=UN[u][3],kb=BETA[UN[u][1]],z=Math.sqrt(.5)*f+Math.sqrt(.5)*randn(),sh=Math.max(-8,Math.min(8,z*ts*Math.sqrt(.5*2)));
+const ret=sg*Math.sqrt(H)*sh-.5*sg*sg*H+js*kb,d=.8*sg*Math.sqrt(H)*(-.7*sh+.714*randn())-js*kb;M[i*U+u]=Math.exp(ret);D[i*U+u]=d;
+const dS=c.S[u]*(M[i*U+u]-1),a=c.A[u];pn+=a[1]*dS+.5*a[2]*dS*dS+a[4]*d+a[3]*H}P[i]=pn}
+if(i<n){prog(i/n);setTimeout(step,0)}else{const idx=Array.from(P.keys()).sort((a,b)=>P[a]-P[b]).slice(0,Math.ceil(.05*n));
+for(const j of idx)P[j]=reprice(c,M.subarray(j*U,j*U+U),D.subarray(j*U,j*U+U),H);
+const L=Array.from(P,x=>-x).sort((a,b)=>b-a),st=q=>{const k=Math.max(1,Math.ceil(n*(1-q)-1e-9));return[L[k-1],L.slice(0,k).reduce((a,b)=>a+b,0)/k]};
+const named=SC.map(s=>({n:s.n,l:-reprice(c,UN.map(u=>1+s.s[u[1]]),UN.map(u=>s.v[u[1]]),0)}));
+done({n,v95:st(.95)[0],v99:st(.99)[0],v999:st(.999)[0],c99:st(.99)[1],c999:st(.999)[1],worst:L[0],named,L:L.slice().reverse(),at:ticks})}})()}
+// ===== UI =====
+const $=id=>document.getElementById(id),fm=(n,d=1)=>{const a=Math.abs(n),s=a>=1e9?(a/1e9).toFixed(2)+"B":a>=1e6?(a/1e6).toFixed(d)+"M":a>=1e3?(a/1e3).toFixed(0)+"K":a.toFixed(0);return(n<0?"−":"")+"$"+s};
+const V0=snap()[0],hist=[],marks=[];let rep=null,posted=0,running=false,paused=false,meanwhile=0,lastT=performance.now(),lastN=0;
+const K=[["P&L since open","pnl"],["Delta $","d"],["Gamma $ per 1%","g"],["Vega per vol pt","v"],["Theta per day","t"],["Fast-path ticks","f"]];
+$("kpis").innerHTML=K.map(k=>`<div class="card m"><div class="lbl">${k[0]}</div><div class="v" id="k_${k[1]}">–</div></div>`).join("");
+function req(r){const w=Math.max(...r.named.map(x=>x.l));return r.c99>=w?[r.c99,"Monte Carlo CVaR 99%"]:[w,"scenario: "+r.named.find(x=>x.l===w).n]}
+function start(){if(running)return;running=true;meanwhile=0;$("mc").disabled=true;const c=makeCtx();
+runMC(c,4000,p=>{$("status").textContent=`Stress test running on a frozen snapshot… ${Math.round(p*100)}%. Ticks keep flowing (${meanwhile.toLocaleString()} so far).`},r=>{rep=r;running=false;$("mc").disabled=false;
+$("status").textContent=`Stress test finished: ${meanwhile.toLocaleString()} ticks were processed while it ran.`;draw()})}
+$("mc").onclick=start;
+$("crash").onclick=()=>{crashTicks({equity:-.1,commodity:-.08,fx:-.03},{equity:.15,commodity:.1,fx:.03});marks.push(hist.length);$("status").textContent="Flash crash injected: equities −10%, commodities −8%, FX −3%, vols up. Running a stress test…";start()};
+$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Resume feed":"Pause feed";$("live").classList.toggle("paused",paused)};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function cv(id){const c=$(id),r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*r;c.height=h*r;const x=c.getContext("2d");x.scale(r,r);return[x,w,h]}
+function line(){const[x,w,h]=cv("ch");if(hist.length<2)return;const lo=Math.min(...hist,0),hi=Math.max(...hist,0),rg=(hi-lo)||1,Y=v=>h-14-(v-lo)/rg*(h-28),X=i=>i/(hist.length-1)*w;
+x.strokeStyle=css("--ln");x.beginPath();x.moveTo(0,Y(0));x.lineTo(w,Y(0));x.stroke();x.strokeStyle=css("--ac");x.lineWidth=2;x.beginPath();hist.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();
+x.fillStyle=css("--bad");marks.forEach(m=>{if(m<hist.length){x.fillRect(X(m),0,2,h);x.fillText("crash",X(m)+5,12)}});x.fillStyle=css("--mu");x.fillText(fm(hi),2,h-2);}
+function histo(){if(!rep)return;const[x,w,h]=cv("hist"),L=rep.L,n=L.length,lo=L[Math.floor(.005*n)],hi=L[Math.floor(.9995*n)],B=36,cnt=new Array(B).fill(0);
+L.forEach(v=>{cnt[Math.max(0,Math.min(B-1,Math.floor((v-lo)/(hi-lo)*B)))]++});const mx=Math.max(...cnt),bw=w/B,X=v=>Math.max(0,Math.min(w,(v-lo)/(hi-lo)*w));
+cnt.forEach((c,i)=>{const bh=c/mx*(h-30),l=lo+(i+.5)*(hi-lo)/B;x.fillStyle=l>=rep.v99?css("--bad"):css("--ac");x.globalAlpha=l>=rep.v99?1:.55;x.fillRect(i*bw+1,h-16-bh,bw-2,bh)});x.globalAlpha=1;
+x.fillStyle=css("--mu");x.font="11px system-ui";x.fillText("VaR 99%",Math.min(X(rep.v99)+3,w-48),11);x.fillStyle=css("--tx");x.fillRect(X(rep.v99),14,1.5,h-30);x.fillText("loss →",w-40,h-3)}
+function draw(){const t=snap(),pl=t[0]-V0,cls=v=>v<0?"neg":"pos";
+$("k_pnl").textContent=fm(pl);$("k_pnl").className="v "+cls(pl);$("k_d").textContent=fm(t[1]);$("k_g").textContent=fm(t[2]);$("k_v").textContent=fm(t[3]);$("k_t").textContent=fm(t[4]);$("k_f").textContent=((nTay/Math.max(1,nTay+nEx))*100).toFixed(1)+"%";
+const net=posted+pl;if(rep){const[rq,why]=req(rep),cov=net/rq,sf=Math.max(0,rq-net);$("req").textContent=fm(rq);$("coll").textContent="Collateral after P&L "+fm(net);$("cov").textContent=(cov*100).toFixed(0)+"% covered";
+$("fill").style.width=Math.max(2,Math.min(100,cov*66.6))+"%";$("hero").classList.toggle("bad",sf>0);$("pill").textContent=sf>0?"Shortfall "+fm(sf):"Covered";$("why").textContent="Set by "+why+". Stress test from tick "+rep.at.toLocaleString()+".";
+$("tail").innerHTML=[["VaR 95%",rep.v95],["VaR 99%",rep.v99],["VaR 99.9%",rep.v999],["CVaR 99%",rep.c99],["CVaR 99.9%",rep.c999],["Worst scenario",rep.worst]].map(r=>`<tr><td>${r[0]}</td><td>${fm(r[1])}</td></tr>`).join("");
+$("named").innerHTML=rep.named.map(r=>`<tr><td>${r.n}</td><td class="${r.l<0?"pos":""}">${r.l<0?"gain "+fm(-r.l):fm(r.l)}</td></tr>`).join("")}
+line()}
+// baseline: size collateral at 1.25x the opening requirement
+runMC(makeCtx(),3000,()=>{},r=>{rep=r;posted=1.25*req(r)[0];$("status").textContent="Collateral is posted at 1.25× the opening requirement. Try a flash crash.";draw();histo()});
+setInterval(()=>{if(!paused){feed(12);if(running)meanwhile+=12}},40);
+setInterval(()=>{const s=snap();hist.push(s[0]-V0);if(hist.length>240){hist.shift();for(let i=0;i<marks.length;i++)marks[i]--}
+const t=performance.now();if(t-lastT>1000){$("tps").textContent=paused?"paused":Math.round((ticks-lastN)/((t-lastT)/1000))+" ticks/s";lastT=t;lastN=ticks}
+if(rep)draw();},150);
+let hk="";setInterval(()=>{if(rep&&hk!==rep.at+"|"+innerWidth){hk=rep.at+"|"+innerWidth;histo()}},400);
+</script></body></html>
