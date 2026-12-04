@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Browser-based options portfolio risk dashboard demo">
+  <title>Options Risk Console</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <span class="close-mark" aria-hidden="true">×</span>
+    <h1>Options risk console</h1>
+    <span class="header-actions" aria-hidden="true">☏　⋮</span>
+  </header>
+
+  <main class="dashboard">
+    <section class="intro-row">
+      <div>
+        <h2>Options risk console</h2>
+        <p class="muted">420 options · 6 underlyings · simulated in your browser</p>
+      </div>
+      <div class="tick-indicator"><span class="status-dot"></span><span id="ticks">297</span><br>ticks/s</div>
+    </section>
+
+    <section class="panel margin-panel">
+      <div class="margin-heading">
+        <div><span class="muted">Required margin</span><div class="big-number" id="required-margin">$47.3M</div></div>
+        <span class="coverage-badge" id="coverage-badge">Covered</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div><span class="progress-marker"></span></div>
+      <div class="progress-caption"><span id="collateral">Collateral after P&amp;L $60.8M</span><span id="coverage">129% covered</span></div>
+      <p class="muted panel-note" id="margin-note">Set by Monte Carlo CVaR 99%. Stress test from tick 0.</p>
+    </section>
+
+    <section class="panel controls-panel">
+      <div class="button-grid">
+        <button class="btn btn-danger" id="flash-crash">Inject flash<br>crash</button>
+        <button class="btn btn-blue" id="run-stress">Run stress test</button>
+        <button class="btn btn-outline full-width" id="pause-feed">Pause feed</button>
+      </div>
+      <p class="muted status-message" id="status-message">Collateral is posted at 1.25× the opening requirement. Try a flash crash.</p>
+    </section>
+
+    <section class="metrics-grid" aria-label="Portfolio metrics">
+      <article class="metric-card"><span class="muted">P&amp;L since open</span><strong class="positive" id="pnl">$1.7M</strong></article>
+      <article class="metric-card"><span class="muted">Delta $</span><strong id="delta">−$89.0M</strong></article>
+      <article class="metric-card"><span class="muted">Gamma $ per 1%</span><strong id="gamma">−$23.6M</strong></article>
+      <article class="metric-card"><span class="muted">Vega per vol pt</span><strong id="vega">−$661K</strong></article>
+      <article class="metric-card"><span class="muted">Theta per day</span><strong id="theta">$309K</strong></article>
+      <article class="metric-card"><span class="muted">Fast-path ticks</span><strong id="fast-path">88.9%</strong></article>
+    </section>
+
+    <section class="panel">
+      <h3>Portfolio P&amp;L since open</h3>
+      <p class="muted">Greeks update on every tick; the book is net short, so losses show when markets move against it.</p>
+      <svg class="line-chart" viewBox="0 0 600 230" preserveAspectRatio="none" role="img" aria-label="Simulated portfolio P and L line chart">
+        <path id="pnl-line" d="" fill="none" stroke="#7098ff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"></path>
+        <path d="M0 218 H600" stroke="#29344b" stroke-width="2"></path>
+      </svg>
+      <span class="chart-footnote">$2.3M</span>
+    </section>
+
+    <section class="panel">
+      <h3>Loss distribution</h3>
+      <p class="muted">10-day horizon, fat-tailed shocks</p>
+      <div class="histogram" id="histogram"><span class="var-line"></span><span class="var-label">VaR 99%</span></div>
+      <div class="loss-axis">loss →</div>
+    </section>
+
+    <section class="panel">
+      <h3>Tail risk</h3>
+      <div class="data-row"><span>VaR 95%</span><strong>$12.9M</strong></div>
+      <div class="data-row"><span>VaR 99%</span><strong id="var-99">$26.7M</strong></div>
+      <div class="data-row"><span>VaR 99.9%</span><strong>$90.8M</strong></div>
+      <div class="data-row"><span>CVaR 99%</span><strong id="cvar-99">$47.3M</strong></div>
+      <div class="data-row"><span>CVaR 99.9%</span><strong>$116.5M</strong></div>
+      <div class="data-row"><span>Worst scenario</span><strong id="worst-scenario">$136.0M</strong></div>
+    </section>
+
+    <section class="panel">
+      <h3>Named scenarios</h3>
+      <div class="data-row"><span>Flash crash</span><strong id="flash-loss">$15.0M</strong></div>
+      <div class="data-row"><span>Black Monday −22%</span><strong>$30.0M</strong></div>
+      <div class="data-row"><span>Melt-up squeeze</span><strong>$27.4M</strong></div>
+      <div class="data-row"><span>Volatility crush</span><strong class="positive">gain $4.5M</strong></div>
+      <p class="muted panel-note">Required margin is the larger of the simulated Monte Carlo CVaR 99% and the worst named scenario. This project is a browser-based demonstration and is not connected to a live market feed or brokerage.</p>
+    </section>
+  </main>
+  <script src="js/risk-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
