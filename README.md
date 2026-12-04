@@ -7,11 +7,9 @@ A responsive, browser-based options portfolio risk dashboard demonstration.
 ```text
 options-risk-console/
 ├── index.html
-├── css/
-│   └── styles.css
-├── js/
-│   ├── app.js
-│   └── risk-engine.js
+├── styles.css
+├── app.js
+├── risk-engine.js
 ├── package.json
 ├── vercel.json
 └── README.md
